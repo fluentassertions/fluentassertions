@@ -282,12 +282,18 @@ public abstract class NumericAssertionsBase<T, TSubject, TAssertions>
     /// <param name="becauseArgs">
     /// Zero or more objects to format using the placeholders in <paramref name="because" />.
     /// </param>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="maximumValue"/> is less than <paramref name="minimumValue"/>.</exception>
     public AndConstraint<TAssertions> BeInRange(T minimumValue, T maximumValue,
         [StringSyntax("CompositeFormat")] string because = "", params object[] becauseArgs)
     {
         if (IsNaN(minimumValue) || IsNaN(maximumValue))
         {
             throw new ArgumentException("A range cannot begin or end with NaN");
+        }
+
+        if (maximumValue.CompareTo(minimumValue) < 0)
+        {
+            throw new ArgumentOutOfRangeException(nameof(maximumValue), "maximumValue cannot be less than minimumValue.");
         }
 
         CurrentAssertionChain
@@ -318,12 +324,18 @@ public abstract class NumericAssertionsBase<T, TSubject, TAssertions>
     /// <param name="becauseArgs">
     /// Zero or more objects to format using the placeholders in <paramref name="because" />.
     /// </param>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="maximumValue"/> is less than <paramref name="minimumValue"/>.</exception>
     public AndConstraint<TAssertions> NotBeInRange(T minimumValue, T maximumValue,
         [StringSyntax("CompositeFormat")] string because = "", params object[] becauseArgs)
     {
         if (IsNaN(minimumValue) || IsNaN(maximumValue))
         {
             throw new ArgumentException("A range cannot begin or end with NaN");
+        }
+
+        if (maximumValue.CompareTo(minimumValue) < 0)
+        {
+            throw new ArgumentOutOfRangeException(nameof(maximumValue), "maximumValue cannot be less than minimumValue.");
         }
 
         CurrentAssertionChain

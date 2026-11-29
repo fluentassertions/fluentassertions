@@ -19,6 +19,7 @@ sidebar:
 
 ### Fixes
 * `JsonNodeAssertions.BeNumeric`/`NotBeNumeric` no longer throw on manually constructed `JsonNode` - [#3354](https://github.com/fluentassertions/fluentassertions/pull/3354)
+* `NumericAssertionsBase.BeInRange`/`NotBeInRange` now throws an `ArgumentOutOfRangeException` if `maximumValue` is less than `minimumValue` - [#3427](https://github.com/fluentassertions/fluentassertions/pull/3427)
 
 ### Breaking Changes (for users)
 * On .NET 8 or later, `Half` and `NFloat` now get `NumericAssertions<T>` instead of `ComparableTypeAssertions<T>`, so members such as `BeRankedEquallyTo` and `BeSameAs` are no longer available for them - [#3395](https://github.com/fluentassertions/fluentassertions/pull/3395)
