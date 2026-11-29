@@ -119,6 +119,23 @@ public partial class NumericAssertionSpecs
                 .WithMessage(
                     "*NaN*");
         }
+
+        [Theory]
+        [InlineData(3)]
+        [InlineData(4)]
+        [InlineData(5)]
+        [InlineData(6)]
+        [InlineData(7)]
+        public void A_reversed_range_is_invalid(int value)
+        {
+            // Act
+            Action act = () => value.Should().BeInRange(6, 4);
+
+            // Assert
+            act.Should().Throw<ArgumentOutOfRangeException>()
+                .WithParameterName("maximumValue")
+                .WithMessage("maximumValue cannot be less than minimumValue*");
+        }
     }
 
     public class NotBeInRange
@@ -219,6 +236,23 @@ public partial class NumericAssertionSpecs
             act
                 .Should().Throw<ArgumentException>()
                 .WithMessage("*NaN*");
+        }
+
+        [Theory]
+        [InlineData(3)]
+        [InlineData(4)]
+        [InlineData(5)]
+        [InlineData(6)]
+        [InlineData(7)]
+        public void A_reversed_range_is_invalid(int value)
+        {
+            // Act
+            Action act = () => value.Should().NotBeInRange(6, 4);
+
+            // Assert
+            act.Should().Throw<ArgumentOutOfRangeException>()
+                .WithParameterName("maximumValue")
+                .WithMessage("maximumValue cannot be less than minimumValue*");
         }
     }
 }
