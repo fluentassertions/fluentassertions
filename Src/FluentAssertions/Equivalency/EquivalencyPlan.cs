@@ -158,6 +158,7 @@ public class EquivalencyPlan : IEnumerable<IEquivalencyStep>
             new StringEqualityEquivalencyStep(),
             new DateAndTimeEquivalencyStep(),
             new EnumEqualityStep(),
+            new IntellenumEqualityStep(),
             new ValueTypeEquivalencyStep(),
             new StructuralEqualityEquivalencyStep(),
             new SimpleEqualityEquivalencyStep(),

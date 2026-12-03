@@ -23,6 +23,7 @@ internal static class TypeExtensions
 
     private static readonly ConcurrentDictionary<Type, bool> HasValueSemanticsCache = new();
     private static readonly ConcurrentDictionary<Type, bool> TypeIsRecordCache = new();
+    private static readonly ConcurrentDictionary<Type, bool> IntellenumCache = new();
 
     public static bool IsDecoratedWith<TAttribute>(this Type type)
         where TAttribute : Attribute
@@ -393,6 +394,39 @@ internal static class TypeExtensions
             !t.IsAnonymous() &&
             !t.IsTuple() &&
             !IsKeyValuePair(t));
+    }
+
+    /// <summary>
+    /// Returns whether <paramref name="type"/> is an Intellenum "smart enum"
+    /// (https://github.com/SteveDunn/Intellenum): a class annotated with the
+    /// <c>IntellenumAttribute</c> that exposes its underlying value through a
+    /// public <c>Value</c> property.
+    /// </summary>
+    /// <remarks>
+    /// Intellenum is not referenced by this library, so the attribute is detected
+    /// by its namespace and name instead of its type.
+    /// </remarks>
+    public static bool IsIntellenum(this Type type)
+    {
+        return IntellenumCache.GetOrAdd(type, static t =>
+        {
+            if (t.IsEnum || t.IsValueType || t.IsInterface || t.IsArray)
+            {
+                return false;
+            }
+
+            bool hasAttribute = t.GetCustomAttributes(inherit: false)
+                .OfType<Attribute>()
+                .Any(attribute =>
+                {
+                    Type attributeType = attribute.GetType();
+
+                    return attributeType.Namespace == "Intellenum"
+                        && attributeType.Name.StartsWith("IntellenumAttribute", StringComparison.Ordinal);
+                });
+
+            return hasAttribute && t.GetProperty("Value", PublicInstanceMembersFlag) is not null;
+        });
     }
 
     private static bool IsTuple(this Type type)
