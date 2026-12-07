@@ -10,7 +10,7 @@ permissions:
 
 jobs:
   attach-assets:
-    name: "Attach SBOM and risk report to the release"
+    name: "Attach SBOM to the release"
     runs-on: ubuntu-latest
 
     steps:
@@ -37,7 +37,7 @@ jobs:
           gh run download ${{ steps.find-run.outputs.run_id }} \
             --repo "${{ github.repository }}" -n artifacts -D ./release-assets
 
-          for f in sbom.json risk-report.html; do
+          for f in sbom.json; do
             if [ ! -f "./release-assets/$f" ]; then
               echo "::error::$f missing from build run ${{ steps.find-run.outputs.run_id }}"
               exit 1
@@ -49,5 +49,5 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           gh release upload "${{ github.event.release.tag_name }}" \
-            ./release-assets/sbom.json ./release-assets/risk-report.html \
+            ./release-assets/sbom.json \
             --repo "${{ github.repository }}" --clobber
