@@ -2,6 +2,8 @@
   <br>
 <a href="https://www.fluentassertions.com"><img src="docs/assets/images/FA_Full_Logo.png" style="width:500px"/></a>
 
+TEST
+
 Extension methods to fluently assert the outcome of .NET tests
   <br>
 </h1>
