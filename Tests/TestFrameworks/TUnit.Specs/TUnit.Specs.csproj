@@ -11,6 +11,7 @@
     <ProjectReference Include="..\..\..\Src\FluentAssertions\FluentAssertions.csproj" />
   </ItemGroup>
   <ItemGroup>
+    <PackageReference Include="System.Text.Json" Version="10.0.16" />
     <PackageReference Include="TUnit" Version="1.90.6" />
   </ItemGroup>
 
