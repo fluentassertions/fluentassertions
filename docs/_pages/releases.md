@@ -16,6 +16,7 @@ sidebar:
 * The NuGet package now includes an AI agent skill that is copied to `.agents/skills/fluentassertions` in your repository during build. Set `FluentAssertionsSkill` to `false` to opt out - [#3402](https://github.com/fluentassertions/fluentassertions/pull/3402)
 
 ### Enhancements
+* `BeEquivalentTo` now treats Intellenum smart enums like enums - [#3433](https://github.com/fluentassertions/fluentassertions/pull/3433)
 
 ### Fixes
 * `JsonNodeAssertions.BeNumeric`/`NotBeNumeric` no longer throw on manually constructed `JsonNode` - [#3354](https://github.com/fluentassertions/fluentassertions/pull/3354)

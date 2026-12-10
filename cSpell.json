@@ -16,7 +16,8 @@
         "reportables",
         "Gallio",
         "plict",
-        "enumerables"
+        "enumerables",
+        "Intellenum"
     ],
     "patterns": [
         {
