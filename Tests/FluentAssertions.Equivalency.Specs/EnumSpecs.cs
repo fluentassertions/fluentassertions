@@ -277,6 +277,43 @@ public class EnumSpecs
         act.Should().Throw<XunitException>();
     }
 
+    [Fact]
+    public void When_smart_enums_from_different_types_have_the_same_value_it_should_succeed()
+    {
+        // Arrange
+        var subject = new { State = new SmartEnumOne(1, "Draft") };
+        var expectation = new { State = new SmartEnumTwo(1, "Draft") };
+
+        // Act / Assert
+        subject.Should().BeEquivalentTo(expectation);
+    }
+
+    [Fact]
+    public void When_smart_enums_from_different_types_have_different_values_it_should_throw()
+    {
+        // Arrange
+        var subject = new { State = new SmartEnumOne(1, "Draft") };
+        var expectation = new { State = new SmartEnumTwo(2, "Published") };
+
+        // Act
+        Action act = () => subject.Should().BeEquivalentTo(expectation);
+
+        // Assert
+        act.Should().Throw<XunitException>()
+            .WithMessage("Expected*state*by value*found*");
+    }
+
+    [Fact]
+    public void When_smart_enums_from_different_types_have_the_same_name_it_should_succeed_by_name()
+    {
+        // Arrange
+        var subject = new { State = new SmartEnumOne(1, "Draft") };
+        var expectation = new { State = new SmartEnumTwo(2, "Draft") };
+
+        // Act / Assert
+        subject.Should().BeEquivalentTo(expectation, options => options.ComparingEnumsByName());
+    }
+
     public enum TestEnum
     {
         First = 1
@@ -357,5 +394,59 @@ public class EnumSpecs
         act.Should().Throw<XunitException>()
             .WithMessage(
                 "Expected subjectEnum*to equal EnumULong.UInt64Max {value: 18446744073709551615} by value because comparing enums should throw, but found EnumLong.Int64LessOne {value: 9223372036854775806}*");
+    }
+
+    private sealed class SmartEnumOne : IEquatable<SmartEnumOne>
+    {
+        public SmartEnumOne(int value, string name)
+        {
+            Value = value;
+            Name = name;
+        }
+
+        public int Value { get; }
+
+        public string Name { get; }
+
+        public static bool TryFromValue(int value, out SmartEnumOne result)
+        {
+            result = value is 1 or 2 ? new SmartEnumOne(value, "Defined") : null;
+            return result is not null;
+        }
+
+        public bool Equals(SmartEnumOne other) => other is not null && Value == other.Value;
+
+        public override bool Equals(object obj) => Equals(obj as SmartEnumOne);
+
+        public override int GetHashCode() => Value;
+
+        public override string ToString() => Name;
+    }
+
+    private sealed class SmartEnumTwo : IEquatable<SmartEnumTwo>
+    {
+        public SmartEnumTwo(int value, string name)
+        {
+            Value = value;
+            Name = name;
+        }
+
+        public int Value { get; }
+
+        public string Name { get; }
+
+        public static bool TryFromValue(int value, out SmartEnumTwo result)
+        {
+            result = value is 1 or 2 ? new SmartEnumTwo(value, "Defined") : null;
+            return result is not null;
+        }
+
+        public bool Equals(SmartEnumTwo other) => other is not null && Value == other.Value;
+
+        public override bool Equals(object obj) => Equals(obj as SmartEnumTwo);
+
+        public override int GetHashCode() => Value;
+
+        public override string ToString() => Name;
     }
 }
