@@ -119,6 +119,83 @@ public class PredicateLambdaExpressionValueFormatterSpecs
 #endif
 
     [Fact]
+    public void When_predicate_compares_ushort_property_then_output_should_not_show_convert()
+    {
+        // Act
+        string result = Format<SomeNumericClass>(a => a.UShortNumber < 32 && a.UShortNumber > 45);
+
+        // Assert
+        result.Should().Be("(a.UShortNumber < 32) AndAlso (a.UShortNumber > 45)");
+    }
+
+    [Fact]
+    public void When_predicate_compares_short_property_then_output_should_not_show_convert()
+    {
+        // Act
+        string result = Format<SomeNumericClass>(a => a.ShortNumber < 32 && a.ShortNumber > 45);
+
+        // Assert
+        result.Should().Be("(a.ShortNumber < 32) AndAlso (a.ShortNumber > 45)");
+    }
+
+    [Fact]
+    public void When_predicate_compares_byte_property_then_output_should_not_show_convert()
+    {
+        // Act
+        string result = Format<SomeNumericClass>(a => a.ByteNumber < 32 && a.ByteNumber > 45);
+
+        // Assert
+        result.Should().Be("(a.ByteNumber < 32) AndAlso (a.ByteNumber > 45)");
+    }
+
+    [Fact]
+    public void When_constant_does_not_fit_in_the_narrower_type_then_convert_should_be_kept()
+    {
+        // Arrange: 300 cannot be written as a literal in this comparison (CS0652),
+        // so it goes through a captured local, which the constant-reduction step
+        // folds back to the constant 300 before the Convert handling runs.
+        int limit = 300;
+
+        // Act
+        string result = Format<SomeNumericClass>(a => a.ByteNumber < limit);
+
+        // Assert
+        result.Should().Be("(Convert(a.ByteNumber, Int32) < 300)");
+    }
+
+#pragma warning disable SA1131 // Constant on the left exercises the mirrored Convert-stripping path
+    [Fact]
+    public void When_constant_is_on_the_left_then_output_should_not_show_convert()
+    {
+        // Act
+        string result = Format<SomeNumericClass>(a => 32 > a.UShortNumber);
+
+        // Assert
+        result.Should().Be("(32 > a.UShortNumber)");
+    }
+#pragma warning restore SA1131
+
+    [Fact]
+    public void When_predicate_contains_an_explicit_narrowing_cast_then_convert_should_be_kept()
+    {
+        // Act
+        string result = Format<SomeNumericClass>(a => (byte)a.Number == 42);
+
+        // Assert
+        result.Should().Be("(Convert(a.Number, Byte) == 42)");
+    }
+
+    [Fact]
+    public void When_predicate_contains_an_explicit_cast_from_double_then_convert_should_be_kept()
+    {
+        // Act
+        string result = Format<SomeNumericClass>(a => (int)a.DoubleNumber == 42);
+
+        // Assert
+        result.Should().Be("(Convert(a.DoubleNumber, Int32) == 42)");
+    }
+
+    [Fact]
     public void Formatting_a_lifted_binary_operator()
     {
         // Arrange
@@ -147,6 +224,19 @@ public class PredicateLambdaExpressionValueFormatterSpecs
 internal class ClassWithNullables
 {
     public int? Number { get; set; }
+}
+
+internal class SomeNumericClass
+{
+    public ushort UShortNumber { get; set; }
+
+    public short ShortNumber { get; set; }
+
+    public byte ByteNumber { get; set; }
+
+    public int Number { get; set; }
+
+    public double DoubleNumber { get; set; }
 }
 
 internal class SomeClass
