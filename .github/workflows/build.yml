@@ -50,10 +50,18 @@ jobs:
           .fallout/temp
         key: ${{ runner.os }}-${{ hashFiles('NodeVersion') }}
 
+    # Exchanges the GitHub OIDC token for a short-lived NuGet API key, so no long-lived secret is needed.
+    - name: Log in to NuGet.org (trusted publishing)
+      id: nuget_login
+      if: startsWith(github.ref, 'refs/tags/')
+      uses: NuGet/login@v1
+      with:
+        user: ${{ vars.NUGET_USER }}
+
     - name: Run Fallout
       run: ./build.ps1
       env:
-        NuGetApiKey: ${{ secrets.NUGETAPIKEY }}
+        NuGetApiKey: ${{ steps.nuget_login.outputs.NUGET_API_KEY }}
         GitHubApiKey: ${{ secrets.GITHUB_TOKEN }}
 
     - name: Check for 'lcov.info' existence
