@@ -16,12 +16,30 @@
           DependsOnTargets="InitializeSourceControlInformation"
           Condition="'$(FluentAssertionsSkill)' != 'false'">
 
+    <!--
+      A build can find several Git roots, for example a repository and its submodules.
+      Step 1: keep only the Git roots that contain this project.
+    -->
+    <PropertyGroup>
+      <_FluentAssertionsSkillProjectDirectory>$([MSBuild]::EnsureTrailingSlash('$(MSBuildProjectDirectory)'))</_FluentAssertionsSkillProjectDirectory>
+    </PropertyGroup>
+
     <ItemGroup>
-      <_FluentAssertionsSkillSourceRoot Include="@(SourceRoot -> WithMetadataValue('SourceControl', 'git'))" />
+      <_FluentAssertionsSkillGitRoot Include="@(SourceRoot -> WithMetadataValue('SourceControl', 'git'))"
+                                     Condition="$(_FluentAssertionsSkillProjectDirectory.StartsWith('%(Identity)', System.StringComparison.OrdinalIgnoreCase))">
+        <PathLength>$([System.String]::new('%(Identity)').Length)</PathLength>
+      </_FluentAssertionsSkillGitRoot>
     </ItemGroup>
 
+    <!--
+      Step 2: when more than one root is left, the project is inside a nested repository. Pick the innermost one,
+      which is the one with the longest path. The property starts empty, so its length is 0 and the first root wins.
+    -->
     <PropertyGroup>
-      <_FluentAssertionsSkillRepoRoot>@(_FluentAssertionsSkillSourceRoot)</_FluentAssertionsSkillRepoRoot>
+      <_FluentAssertionsSkillRepoRoot Condition="%(_FluentAssertionsSkillGitRoot.PathLength) &gt; $(_FluentAssertionsSkillRepoRoot.Length)">%(_FluentAssertionsSkillGitRoot.Identity)</_FluentAssertionsSkillRepoRoot>
+    </PropertyGroup>
+
+    <PropertyGroup>
       <_FluentAssertionsSkillRepoRoot Condition="'$(_FluentAssertionsSkillRepoRoot)' == '' and '$(SolutionDir)' != '' and '$(SolutionDir)' != '*Undefined*'">$(SolutionDir)</_FluentAssertionsSkillRepoRoot>
       <_FluentAssertionsSkillAgentsMd Condition="'$(_FluentAssertionsSkillRepoRoot)' == ''">$([MSBuild]::GetPathOfFileAbove('AGENTS.md', '$(MSBuildProjectDirectory)'))</_FluentAssertionsSkillAgentsMd>
       <_FluentAssertionsSkillRepoRoot Condition="'$(_FluentAssertionsSkillRepoRoot)' == '' and '$(_FluentAssertionsSkillAgentsMd)' != ''">$([System.IO.Path]::GetDirectoryName('$(_FluentAssertionsSkillAgentsMd)'))\</_FluentAssertionsSkillRepoRoot>
