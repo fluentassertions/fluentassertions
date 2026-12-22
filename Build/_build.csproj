@@ -10,6 +10,7 @@
     <FalloutTelemetryVersion>1</FalloutTelemetryVersion>
   </PropertyGroup>
   <ItemGroup>
+    <PackageReference Include="YamlDotNet" Version="18.1.2" />
     <PackageDownload Include="GitVersion.Tool" Version="[6.8.2]" />
     <PackageDownload Include="ReportGenerator" Version="[5.6.3]" />
     <PackageDownload Include="xunit.runner.console" Version="[2.9.3]" />
