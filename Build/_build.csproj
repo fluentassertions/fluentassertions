@@ -10,7 +10,6 @@
     <FalloutTelemetryVersion>1</FalloutTelemetryVersion>
   </PropertyGroup>
   <ItemGroup>
-    <PackageReference Include="YamlDotNet" Version="18.1.2" />
     <PackageDownload Include="GitVersion.Tool" Version="[6.8.2]" />
     <PackageDownload Include="ReportGenerator" Version="[5.6.3]" />
     <PackageDownload Include="xunit.runner.console" Version="[2.9.3]" />
@@ -18,11 +17,12 @@
     <PackageReference Include="LibGit2Sharp" Version="0.32.0" />
     <PackageReference Include="Fallout.Common" Version="$(FalloutVersion)" />
     <PackageReference Include="Fallout.Components" Version="$(FalloutVersion)" />
-    <!-- Upstream issue: https://github.com/Fallout-build/Fallout/issues/638 -->
-    <PackageReference Include="NuGet.Frameworks" Version="8.0.1" />
     <PackageReference Include="SharpCompress" Version="0.50.12" />
-    <!-- Transitive via Fallout; 10.0.10 has known vulnerabilities -->
-    <PackageReference Include="System.Security.Cryptography.Xml" Version="10.0.16" />
-    <PackageReference Include="System.Security.Cryptography.Pkcs" Version="10.0.16" />
+
+    <!-- Transitive via Fallout -->
+    <!-- Upstream issue: https://github.com/Fallout-build/Fallout/issues/731 -->
+    <PackageReference Include="NuGet.Frameworks" Version="8.0.1" />
+    <!-- Upstream PR: https://github.com/Fallout-build/Fallout/pull/799 -->
+    <PackageReference Include="YamlDotNet" Version="18.1.2" />
   </ItemGroup>
 </Project>
