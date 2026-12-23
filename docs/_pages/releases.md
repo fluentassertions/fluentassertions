@@ -16,6 +16,7 @@ sidebar:
 * The NuGet package now includes an AI agent skill that is copied to `.agents/skills/fluentassertions` in your repository during build. The skill is not installed on build servers (recognized by `ContinuousIntegrationBuild`, `CI` or the variables of the common CI systems). Set `FluentAssertionsSkill` to `false` to opt out, or to `true` to install it on a build server anyway - [#3402](https://github.com/fluentassertions/fluentassertions/pull/3402)
 
 ### Enhancements
+* `BeEquivalentTo` now treats Intellenum smart enums like enums - [#3433](https://github.com/fluentassertions/fluentassertions/pull/3433)
 
 ### Fixes
 * Building many projects in parallel no longer fails when they all install the AI agent skill at the same time - [#3454](https://github.com/fluentassertions/fluentassertions/pull/3454)
