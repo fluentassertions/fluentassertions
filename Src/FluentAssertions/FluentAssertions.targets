@@ -35,23 +35,36 @@
 
     <ItemGroup>
       <_FluentAssertionsSkillGitRoot Include="@(SourceRoot -> WithMetadataValue('SourceControl', 'git'))"
-                                     Condition="$(_FluentAssertionsSkillProjectDirectory.StartsWith('%(Identity)', System.StringComparison.OrdinalIgnoreCase))">
-        <PathLength>$([System.String]::new('%(Identity)').Length)</PathLength>
-      </_FluentAssertionsSkillGitRoot>
+                                     Condition="$(_FluentAssertionsSkillProjectDirectory.StartsWith('%(Identity)', System.StringComparison.OrdinalIgnoreCase))" />
     </ItemGroup>
 
     <!--
       Step 2: when more than one root is left, the project is inside a nested repository. Pick the innermost one,
-      which is the one with the longest path. The property starts empty, so its length is 0 and the first root wins.
+      which is the one that is not the start of another root.
     -->
     <PropertyGroup>
-      <_FluentAssertionsSkillRepoRoot Condition="%(_FluentAssertionsSkillGitRoot.PathLength) &gt; $(_FluentAssertionsSkillRepoRoot.Length)">%(_FluentAssertionsSkillGitRoot.Identity)</_FluentAssertionsSkillRepoRoot>
+      <!-- Join all roots into one string with a | around each of them, for example: |C:\repo\||C:\repo\nested\| -->
+      <_FluentAssertionsSkillGitRoots>@(_FluentAssertionsSkillGitRoot -> '|%(Identity)|', '')</_FluentAssertionsSkillGitRoots>
+
+      <!--
+        MSBuild evaluates this property once per root. A value that is set for one root is not visible to the next, so each
+        root is compared with the joined string instead of with the best root so far:
+        1. Skip an empty root. Without any Git root, MSBuild still evaluates the condition once, with an empty value.
+        2. Remove the root itself from the joined string, for example: |C:\repo\nested\|
+        3. If another root still starts with this one, this root is an outer repository, so skip it.
+      -->
+      <_FluentAssertionsSkillRepoRoot Condition="'%(_FluentAssertionsSkillGitRoot.Identity)' != '' and !$(_FluentAssertionsSkillGitRoots.Replace('|%(_FluentAssertionsSkillGitRoot.Identity)|', '').Contains('|%(_FluentAssertionsSkillGitRoot.Identity)'))">%(_FluentAssertionsSkillGitRoot.Identity)</_FluentAssertionsSkillRepoRoot>
     </PropertyGroup>
 
     <PropertyGroup>
+      <!-- Step 3: without a Git root, use the directory of the solution. It is *Undefined* if a project is built alone. -->
       <_FluentAssertionsSkillRepoRoot Condition="'$(_FluentAssertionsSkillRepoRoot)' == '' and '$(SolutionDir)' != '' and '$(SolutionDir)' != '*Undefined*'">$(SolutionDir)</_FluentAssertionsSkillRepoRoot>
+
+      <!-- Step 4: without a solution, use the directory of the nearest AGENTS.md above the project. -->
       <_FluentAssertionsSkillAgentsMd Condition="'$(_FluentAssertionsSkillRepoRoot)' == ''">$([MSBuild]::GetPathOfFileAbove('AGENTS.md', '$(MSBuildProjectDirectory)'))</_FluentAssertionsSkillAgentsMd>
       <_FluentAssertionsSkillRepoRoot Condition="'$(_FluentAssertionsSkillRepoRoot)' == '' and '$(_FluentAssertionsSkillAgentsMd)' != ''">$([System.IO.Path]::GetDirectoryName('$(_FluentAssertionsSkillAgentsMd)'))\</_FluentAssertionsSkillRepoRoot>
+
+      <!-- Step 5: determine what to copy and where to. Without a base directory the target stays empty, which skips the rest. -->
       <_FluentAssertionsSkillSource>$(MSBuildThisFileDirectory)..\skills\fluentassertions\</_FluentAssertionsSkillSource>
       <_FluentAssertionsSkillTarget Condition="'$(_FluentAssertionsSkillRepoRoot)' != ''">$(_FluentAssertionsSkillRepoRoot).agents\skills\fluentassertions\</_FluentAssertionsSkillTarget>
     </PropertyGroup>

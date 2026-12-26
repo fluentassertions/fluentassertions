@@ -19,6 +19,7 @@ sidebar:
 
 ### Fixes
 * Building many projects in parallel no longer fails when they all install the AI agent skill at the same time - [#3454](https://github.com/fluentassertions/fluentassertions/pull/3454)
+* Building a project that is not in a Git repository, or is in one without commits, no longer fails with `MSB4086` when installing the AI agent skill. In nested repositories, the skill is now always installed in the innermost one - [#3463](https://github.com/fluentassertions/fluentassertions/pull/3463)
 * `JsonNodeAssertions.BeNumeric`/`NotBeNumeric` no longer throw on manually constructed `JsonNode` - [#3354](https://github.com/fluentassertions/fluentassertions/pull/3354)
 * `NumericAssertionsBase.BeInRange`/`NotBeInRange` now throws an `ArgumentOutOfRangeException` if `maximumValue` is less than `minimumValue` - [#3427](https://github.com/fluentassertions/fluentassertions/pull/3427)
 
