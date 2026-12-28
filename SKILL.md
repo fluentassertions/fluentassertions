@@ -23,6 +23,8 @@ Version 8 targets .NET Standard 2.0/2.1, .NET Framework 4.7+ and .NET 6+, and wo
 1. **Put `Should()` on the real subject, as early as possible.** FA can only report what it knows.
    `actual.Count().Should().Be(3)` reports "Expected 2 to be 3"; `actual.Should().HaveCount(3)` lists the items it found.
 2. **If an assertion ends in `Should().BeTrue()` / `BeFalse()`, there is almost always a better one.** See the rewrite table below.
+   If there is none, pass the missing details as the reason:
+   `File.Exists(path).Should().BeTrue("{0} should have been created", path)`. Without it, the message does not show the path.
 3. **Use `BeEquivalentTo` to compare object graphs** (DTOs, records, anonymous objects, collections of them)
    instead of asserting property by property.
 4. **Add a reason with `because`** when the intent is not obvious. Every assertion takes `string because = "", params object[] becauseArgs`.
@@ -62,6 +64,8 @@ Version 8 targets .NET Standard 2.0/2.1, .NET Framework 4.7+ and .NET 6+, and wo
 | `str.StartsWith("x").Should().BeTrue()` | `str.Should().StartWith("x")` |
 | `string.IsNullOrEmpty(str).Should().BeFalse()` | `str.Should().NotBeNullOrEmpty()` (also `[Not]BeNullOrWhiteSpace`) |
 | `str.Length.Should().Be(n)` | `str.Should().HaveLength(n)` |
+| `Regex.Matches(str, "x").Count.Should().Be(1)` | `str.Should().Contain("x", Exactly.Once())` (or `MatchRegex(pattern, Exactly.Once())` for a real pattern) |
+| `str.IndexOf("a").Should().BeLessThan(str.IndexOf("b"))` | `str.Should().Match("*a*b*")` (the `IndexOf` version passes when `"a"` is missing) |
 | `n.Should().BeGreaterThan(0)` | `n.Should().BePositive()` (or `BeNegative()`) |
 | `(lo <= n && n <= hi).Should().BeTrue()` | `n.Should().BeInRange(lo, hi)` |
 | `nullable.HasValue.Should().BeTrue()` | `nullable.Should().HaveValue()` |
@@ -69,7 +73,10 @@ Version 8 targets .NET Standard 2.0/2.1, .NET Framework 4.7+ and .NET 6+, and wo
 | `date.Month.Should().Be(3)` | `date.Should().HaveMonth(3)` (also `HaveYear/Day/Hour/Minute/Second`) |
 | `obj.GetType().Should().Be(typeof(T))` | `obj.Should().BeOfType<T>()` |
 | `(obj is T).Should().BeTrue()` | `obj.Should().BeAssignableTo<T>()` |
+| `Enum.IsDefined(value).Should().BeTrue()` | `value.Should().BeDefined()` |
+| `obj.Should().BeOfType<bool>().Which.Should().BeTrue()` | `obj.Should().Be(true)` |
 | `ex.Message.Should().Contain("x")` after `Throw` | `.Should().Throw<T>().WithMessage("*x*")` |
+| `ex.Message.Should().StartWith("x")` after `Throw` | `.Should().Throw<T>().WithMessage("x*")` (ignores case) |
 | `try { ...; Assert.Fail(); } catch (T) { }` | `act.Should().Throw<T>()` |
 
 ## Objects
@@ -432,6 +439,8 @@ public class DirectoryInfoAssertions(DirectoryInfo subject, AssertionChain chain
 - `Be` on reference types uses `Equals`. For DTOs without value semantics use `BeEquivalentTo`.
 - `BeEquivalentTo` on strings is a case-insensitive string comparison, not object-graph equivalency.
 - `Throw<T>` matches derived types; use `ThrowExactly<T>` when the exact type matters.
+- `Match` and `WithMessage` treat `*` and `?` in the expected text as wildcards. Use `Contain` or `MatchRegex` when the text contains them.
+- `Be` on an `object` ignores the numeric type: a boxed `5L` passes `Be(5)`. Keep `BeOfType<long>().Which` when the type matters.
 - Always `await` async assertions (`ThrowAsync`, `NotThrowAsync`, `CompleteWithinAsync`); otherwise they never run.
 - `OnlyContain` fails on an empty collection, but `AllSatisfy` passes on one. Add `NotBeEmpty()` if needed.
 - `Equal` on collections checks order; `BeEquivalentTo` ignores it unless you add `WithStrictOrdering()`.
