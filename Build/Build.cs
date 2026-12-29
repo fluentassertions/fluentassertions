@@ -396,13 +396,14 @@ class Build : FalloutBuild
                     .AddPair("Packed version", semVer)));
 
             DotNetPack(s => s
-                .SetProject(Solution.Core.FluentAssertions)
                 .SetOutputDirectory(ArtifactsDirectory)
                 .SetConfiguration(Configuration == Configuration.Debug ? "Debug" : "Release")
                 .EnableNoLogo()
                 .EnableNoRestore()
                 .EnableContinuousIntegrationBuild() // Necessary for deterministic builds
-                .SetVersion(SemVer));
+                .SetVersion(SemVer)
+                .CombineWith(new[] { Solution.Core.FluentAssertions, Solution.Core.FluentAssertions_Skills },
+                    (settings, project) => settings.SetProject(project)));
         });
 
     Target Push => _ => _

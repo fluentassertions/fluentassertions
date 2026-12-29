@@ -250,12 +250,21 @@ using (var innerScope = new AssertionScope())
 
 ## AI Agent Skill
 
-The NuGet package includes an [agent skill](https://agentskills.io) that teaches AI coding agents (such as Claude Code, GitHub Copilot or Codex) how to write good assertions with Fluent Assertions.
-When you build a project that references Fluent Assertions, the skill is copied to `.agents/skills/fluentassertions/SKILL.md` in the root of your repository.
-That folder also gets a `.gitignore` file, so the generated `SKILL.md` stays out of source control and updates of Fluent Assertions don't change your repository.
-If projects in your repository reference different versions of Fluent Assertions, the skill of the newest version is used.
+The optional [agent skill](https://agentskills.io) helps coding agents write assertions with Fluent Assertions.
+To install it, run the following command in one project in your repository.
 
-To turn this off, add the following property to your project file or `Directory.Build.props`:
+```sh
+dotnet add package FluentAssertions.Skills
+```
+
+The next local build of that project copies the skill to `.agents/skills/fluentassertions/SKILL.md` in your repository.
+The installer also writes a version marker and a `.gitignore` file to keep the generated skill and marker out of source control.
+If several projects reference different versions of `FluentAssertions.Skills`, the newest version wins.
+
+The main `FluentAssertions` package does not install the skill. Upgrading does not remove files installed by earlier versions.
+Build servers skip installation by default. Set `FluentAssertionsSkill` to `true` to enable it there.
+
+You can pause installation without removing the package by setting this property in your project file or `Directory.Build.props`.
 
 ```xml
 <PropertyGroup>

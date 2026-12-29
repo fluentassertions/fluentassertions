@@ -20,6 +20,20 @@ public sealed class SkillInstallationSpecs : IDisposable
     private readonly ChainablePath root = ChainablePath.Temp / $"FluentAssertionsSkill-{Guid.NewGuid():N}";
 
     [Fact]
+    public async Task Importing_the_target_without_a_direct_package_reference_does_not_install_the_skill()
+    {
+        // Arrange
+        ChainablePath project = CreateProject("solution/project", gitRoots: [], directReference: false);
+
+        // Act
+        string output = await InstallSkill(project, solutionDirectory: $"{root / "solution"}/");
+
+        // Assert
+        output.Should().Contain("Build succeeded");
+        (root / "solution" / InstalledSkill).FileExists.Should().BeFalse();
+    }
+
+    [Fact]
     public async Task Without_a_git_root_the_skill_is_installed_in_the_solution_directory()
     {
         // Arrange
@@ -85,15 +99,15 @@ public sealed class SkillInstallationSpecs : IDisposable
     /// Creates a project that imports the target from a folder with the layout of the NuGet package. The Git roots that
     /// SourceLink normally finds are passed in, so the result does not depend on where the temporary directory is.
     /// </summary>
-    private ChainablePath CreateProject(string directory, string[] gitRoots)
+    private ChainablePath CreateProject(string directory, string[] gitRoots, bool directReference = true)
     {
         ChainablePath repository = AppContext.BaseDirectory.ToPath().FindParentWithFileMatching("*.slnx");
         ChainablePath package = root / "package" / "1.0.0";
-        ChainablePath targets = (package / "buildTransitive").EnsureDirectoryExists() / "FluentAssertions.targets";
+        ChainablePath targets = (package / "build").EnsureDirectoryExists() / "FluentAssertions.Skills.targets";
         ChainablePath skill = (package / "skills" / "fluentassertions").EnsureDirectoryExists();
 
-        File.Copy(repository / "Src" / "FluentAssertions" / "FluentAssertions.targets", targets);
-        File.Copy(repository / "Src" / "FluentAssertions" / "skill.gitignore", skill / ".gitignore");
+        File.Copy(repository / "Src" / "FluentAssertions.Skills" / "FluentAssertions.Skills.targets", targets);
+        File.Copy(repository / "Src" / "FluentAssertions.Skills" / "skill.gitignore", skill / ".gitignore");
         File.Copy(repository / "SKILL.md", skill / "SKILL.md");
 
         var sourceRoots = gitRoots.Select(gitRoot =>
@@ -105,6 +119,7 @@ public sealed class SkillInstallationSpecs : IDisposable
             $"""
             <Project>
               <ItemGroup>
+                <PackageReference Include="FluentAssertions.Skills" Condition="'{directReference}' == 'True'" />
                 {string.Concat(sourceRoots)}
               </ItemGroup>
               <Target Name="InitializeSourceControlInformation" />
