@@ -13,11 +13,11 @@ sidebar:
 * Added generic-math support on .NET 8 or later: `Should()` now returns numeric assertions for other `INumber<T>` types such as `Half` and `NFloat`, and `BeApproximately`/`NotBeApproximately` (including the nullable variants) work for any `IFloatingPoint<T>` - [#3395](https://github.com/fluentassertions/fluentassertions/pull/3395)
 * Added `Should()` assertions for `System.Uri`, such as `BeAbsolute`, `HaveScheme`, `HaveHost`, `HavePath` and `HaveQueryParameter` - [#3390](https://github.com/fluentassertions/fluentassertions/pull/3390)
 * Added a `BeOrderedBy(expression, CollectionSortOrder)` overload for collections so callers can pass a sort expression plus a direction enum (`CollectionSortOrder.Ascending`/`CollectionSortOrder.Descending`) instead of branching on direction - [#3363](https://github.com/fluentassertions/fluentassertions/pull/3363)
-* The AI agent skill introduced in [#3402](https://github.com/fluentassertions/fluentassertions/pull/3402) now requires a direct reference to the optional `FluentAssertions.Skills` NuGet package. The main `FluentAssertions` package no longer installs the skill - [#3480](https://github.com/fluentassertions/fluentassertions/pull/3480)
 
 ### Enhancements
 
 ### Fixes
+* The AI agent skill introduced in [#3402](https://github.com/fluentassertions/fluentassertions/pull/3402) now requires a direct reference to the optional `FluentAssertions.Skills` NuGet package. The main `FluentAssertions` package no longer installs the skill - [#3480](https://github.com/fluentassertions/fluentassertions/pull/3480)
 * Building many projects in parallel no longer fails when they all install the AI agent skill at the same time - [#3454](https://github.com/fluentassertions/fluentassertions/pull/3454)
 * Building a project that is not in a Git repository, or is in one without commits, no longer fails with `MSB4086` when installing the AI agent skill. In nested repositories, the skill is now always installed in the innermost one - [#3463](https://github.com/fluentassertions/fluentassertions/pull/3463)
 * `JsonNodeAssertions.BeNumeric`/`NotBeNumeric` no longer throw on manually constructed `JsonNode` - [#3354](https://github.com/fluentassertions/fluentassertions/pull/3354)
