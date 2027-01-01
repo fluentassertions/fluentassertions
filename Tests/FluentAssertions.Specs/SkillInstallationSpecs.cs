@@ -20,7 +20,7 @@ public sealed class SkillInstallationSpecs : IDisposable
     private readonly ChainablePath root = ChainablePath.Temp / $"FluentAssertionsSkill-{Guid.NewGuid():N}";
 
     [Fact]
-    public async Task Importing_the_target_without_a_direct_package_reference_does_not_install_the_skill()
+    public async Task Without_a_direct_package_reference_the_skill_is_not_installed()
     {
         // Arrange
         ChainablePath project = CreateProject("solution/project", gitRoots: [], directReference: false);
