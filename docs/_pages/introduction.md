@@ -251,6 +251,7 @@ using (var innerScope = new AssertionScope())
 ## AI Agent Skill
 
 The optional [agent skill](https://agentskills.io) helps coding agents write assertions with Fluent Assertions.
+Use the same version of `FluentAssertions.Skills` as `FluentAssertions`.
 To install it, run the following command in one project in your repository.
 
 ```sh
@@ -262,6 +263,8 @@ The installer also writes a version marker and a `.gitignore` file to keep the g
 If several projects reference different versions of `FluentAssertions.Skills`, the newest version wins.
 
 The main `FluentAssertions` package does not install the skill. Upgrading does not remove files installed by earlier versions.
+If you no longer want the skill, remove any references to `FluentAssertions.Skills` and delete the generated `.agents/skills/fluentassertions` directory.
+
 Build servers skip installation by default. Set `FluentAssertionsSkill` to `true` to enable it there.
 
 You can pause installation without removing the package by setting this property in your project file or `Directory.Build.props`.
