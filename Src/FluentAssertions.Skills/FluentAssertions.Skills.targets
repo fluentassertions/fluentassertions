@@ -15,15 +15,18 @@
     Silently skips if the base directory cannot be determined.
     Copies both files or neither, and never overwrites a SKILL.md that Fluent Assertions did not generate
     (recognized by the .gitignore that comes with it).
-    When projects reference different versions of Fluent Assertions, the newest version wins.
+    When projects reference different versions of FluentAssertions.Skills, the newest version wins.
     Opt-out: set <FluentAssertionsSkill>false</FluentAssertionsSkill> in your project or Directory.Build.props.
     Skipped on build servers, where nobody reads the skill.
     Set <FluentAssertionsSkill>true</FluentAssertionsSkill> to install it there anyway.
   -->
+  <!-- A dependency can forward build assets. Only install for projects that reference this package directly. -->
   <Target Name="CopyFluentAssertionsSkill"
           BeforeTargets="PrepareForBuild"
           DependsOnTargets="InitializeSourceControlInformation"
-          Condition="'$(FluentAssertionsSkill)' == 'true' or ('$(FluentAssertionsSkill)' != 'false' and '$(_FluentAssertionsSkillOnBuildServer)' != 'true')">
+          Condition="@(PackageReference->WithMetadataValue('Identity', 'FluentAssertions.Skills')->Count()) &gt; 0
+                     and ('$(FluentAssertionsSkill)' == 'true'
+                          or ('$(FluentAssertionsSkill)' != 'false' and '$(_FluentAssertionsSkillOnBuildServer)' != 'true'))">
 
     <!--
       A build can find several Git roots, for example a repository and its submodules.
@@ -73,7 +76,7 @@
       Projects that build in parallel copy to the same folder, so this target never opens a file to read it: reading a file
       that a sibling project is writing fails the build. It decides from file names and Exists() instead.
       The folder holds a marker file named .version-<version> that records which version of this package wrote the skill.
-      The version of this package is the name of its folder in the NuGet packages folder (<id>/<version>/buildTransitive/).
+      The version of this package is the name of its folder in the NuGet packages folder (<id>/<version>/build/).
     -->
     <PropertyGroup Condition="'$(_FluentAssertionsSkillTarget)' != ''">
       <_FluentAssertionsSkillVersionPattern>^\d+(\.\d+){1,3}([-+].*)?$</_FluentAssertionsSkillVersionPattern>

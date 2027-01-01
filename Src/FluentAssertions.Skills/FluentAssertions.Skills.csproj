@@ -1,0 +1,45 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>netstandard2.0</TargetFramework>
+    <IncludeBuildOutput>false</IncludeBuildOutput>
+    <!-- This package supplies build targets only, so there is no matching lib assembly. -->
+    <NoWarn>$(NoWarn);NU5128</NoWarn>
+    <DevelopmentDependency>true</DevelopmentDependency>
+  </PropertyGroup>
+
+  <PropertyGroup Label="Package info">
+    <Authors>Dennis Doomen;Jonas Nyrup;Xceed</Authors>
+    <PackageDescription>Install the Fluent Assertions agent skill in the repository when building a referencing project.</PackageDescription>
+    <PackageProjectUrl>https://xceed.com/products/unit-testing/fluent-assertions/</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/fluentassertions/fluentassertions</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <PackageTags>FluentAssertions;agent;skill</PackageTags>
+    <PackageLicenseFile>LICENSE</PackageLicenseFile>
+    <PackageRequireLicenseAcceptance>true</PackageRequireLicenseAcceptance>
+    <PackageIcon>FluentAssertions.png</PackageIcon>
+    <PackageReleaseNotes>See https://fluentassertions.com/releases/</PackageReleaseNotes>
+    <Copyright>Copyright 2024-$([System.DateTime]::Now.ToString(yyyy)) Xceed Software Inc., all rights reserved</Copyright>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\FluentAssertions\FluentAssertions.csproj" />
+  </ItemGroup>
+
+  <!-- NuGet normally treats a project reference's version as a minimum. The skill must match the library. -->
+  <Target Name="PinFluentAssertionsVersion" AfterTargets="_GetProjectReferenceVersions">
+    <ItemGroup>
+      <_ProjectReferencesWithVersions Update="@(_ProjectReferencesWithVersions)" Condition="'%(Filename)' == 'FluentAssertions'">
+        <ProjectVersion>[$(PackageVersion)]</ProjectVersion>
+      </_ProjectReferencesWithVersions>
+    </ItemGroup>
+  </Target>
+
+  <ItemGroup Label="Package files">
+    <None Include="..\FluentAssertions.png" Pack="true" Visible="false" PackagePath="" />
+    <None Include="..\..\LICENSE" Pack="true" PackagePath="" />
+    <None Include="..\..\SKILL.md" Pack="true" Visible="false" PackagePath="skills/fluentassertions/SKILL.md" CopyToOutputDirectory="Never" />
+    <None Include="skill.gitignore" Pack="true" Visible="false" PackagePath="skills/fluentassertions/.gitignore" CopyToOutputDirectory="Never" />
+    <None Include="FluentAssertions.Skills.targets" Pack="true" Visible="false" PackagePath="build/FluentAssertions.Skills.targets" CopyToOutputDirectory="Never" />
+  </ItemGroup>
+</Project>

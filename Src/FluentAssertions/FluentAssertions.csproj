@@ -21,6 +21,8 @@
       BDD-style unit tests. Works with .NET Standard 2.0 and higher, .NET Framework 4.7 and higher and .NET 6 and higher.
       Supports the unit test frameworks MSTest2, MSTest3, MSTest4, NUnit3, NUnit4, XUnit2, XUnit3, MSpec and TUnit.
 
+      To teach AI coding agents how to write assertions, install the optional FluentAssertions.Skills package.
+
       IMPORTANT: This version is free for open-source projects and non-commercial use, but commercial use requires [a paid license](https://xceed.com/products/unit-testing/fluent-assertions/).
       Check out the [license page](LICENSE) for more information.
     </PackageDescription>
@@ -44,9 +46,6 @@
   <ItemGroup Label="Package files">
     <None Include="..\FluentAssertions.png" Pack="true" Visible="false" PackagePath="" />
     <None Include="..\..\LICENSE" Pack="true" PackagePath="" />
-    <None Include="..\..\SKILL.md" Pack="true" Visible="false" PackagePath="skills/fluentassertions/SKILL.md" CopyToOutputDirectory="Never" />
-    <None Include="skill.gitignore" Pack="true" Visible="false" PackagePath="skills/fluentassertions/.gitignore" CopyToOutputDirectory="Never" />
-    <None Include="FluentAssertions.targets" Pack="true" Visible="false" PackagePath="buildTransitive/FluentAssertions.targets" CopyToOutputDirectory="Never" />
   </ItemGroup>
 
   <ItemGroup>

@@ -8,6 +8,9 @@
     <Project Path="Src/FluentAssertions/FluentAssertions.csproj">
       <BuildType Solution="CI|*" Project="Release" />
     </Project>
+    <Project Path="Src/FluentAssertions.Skills/FluentAssertions.Skills.csproj">
+      <BuildType Solution="CI|*" Project="Release" />
+    </Project>
   </Folder>
   <Folder Name="/Solution Items/">
     <File Path=".editorconfig" />
