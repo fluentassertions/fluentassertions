@@ -6,7 +6,7 @@
     <NoWarn>CS0649;CS0169</NoWarn>
     <FalloutRootDirectory>..\</FalloutRootDirectory>
     <FalloutScriptDirectory>..\</FalloutScriptDirectory>
-    <FalloutVersion>10.5.1</FalloutVersion>
+    <FalloutVersion>10.5.2</FalloutVersion>
     <FalloutTelemetryVersion>1</FalloutTelemetryVersion>
   </PropertyGroup>
   <ItemGroup>
@@ -22,7 +22,5 @@
     <!-- Transitive via Fallout -->
     <!-- Upstream issue: https://github.com/Fallout-build/Fallout/issues/731 -->
     <PackageReference Include="NuGet.Frameworks" Version="8.0.1" />
-    <!-- Upstream PR: https://github.com/Fallout-build/Fallout/pull/799 -->
-    <PackageReference Include="YamlDotNet" Version="18.1.2" />
   </ItemGroup>
 </Project>
